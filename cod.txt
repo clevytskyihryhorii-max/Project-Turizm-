@@ -1,0 +1,436 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+
+
+#define MAX_TOURS 50
+#define MAX_CLIENTS 50
+#define MAX_BOOKINGS 50
+#define MAX_LOGIN_ATTEMPTS 3
+
+// Структури даних
+typedef struct {
+    int id;
+    char name[50];
+    char country[30];
+    int duration;
+    float price;
+} Tour;
+
+typedef struct {
+    int id;
+    char fullName[50];
+    char phone[15];
+    char email[30];
+    int age;
+} Client;
+
+typedef struct {
+    int id;
+    int clientId;
+    int tourId;
+    char date[11];
+    char status[20];
+} Booking;
+
+// Глобальні змінні
+Tour tours[MAX_TOURS];
+Client clients[MAX_CLIENTS];
+Booking bookings[MAX_BOOKINGS];
+
+int tourCount = 0;
+int clientCount = 0;
+int bookingCount = 0;
+
+// Функції для роботи з турами
+void addTour() {
+    if (tourCount >= MAX_TOURS) {
+        printf("Досягнуто максимальну кількість турів!\n");
+        return;
+    }
+    
+    Tour newTour;
+    newTour.id = tourCount + 1;
+    
+    printf("\n=== Додавання нового туру ===\n");
+    
+    printf("Назва туру: ");
+    scanf(" %[^\n]", newTour.name);
+    
+    printf("Країна: ");
+    scanf(" %[^\n]", newTour.country);
+    
+    printf("Тривалість (днів): ");
+    while(scanf("%d", &newTour.duration) != 1 || newTour.duration <= 0) {
+        printf("Помилка! Введіть коректну тривалість: ");
+        while(getchar() != '\n');
+    }
+    
+    printf("Ціна (грн): ");
+    while(scanf("%f", &newTour.price) != 1 || newTour.price <= 0) {
+        printf("Помилка! Введіть коректну ціну: ");
+        while(getchar() != '\n');
+    }
+    
+    tours[tourCount++] = newTour;
+    printf("Тур успішно додано! ID: %d\n", newTour.id);
+}
+
+void displayTours() {
+    if (tourCount == 0) {
+        printf("Немає доступних турів.\n");
+        return;
+    }
+    
+    printf("\n=== Список турів ===\n");
+    for(int i = 0; i < tourCount; i++) {
+        printf("ID: %d | Назва: %s | Країна: %s | Тривалість: %d дн. | Ціна: %.2f грн\n", 
+               tours[i].id, tours[i].name, tours[i].country, 
+               tours[i].duration, tours[i].price);
+    }
+}
+
+// Функції для роботи з клієнтами
+void addClient() {
+    if (clientCount >= MAX_CLIENTS) {
+        printf("Досягнуто максимальну кількість клієнтів!\n");
+        return;
+    }
+    
+    Client newClient;
+    newClient.id = clientCount + 1;
+    
+    printf("\n=== Додавання нового клієнта ===\n");
+    
+    printf("ПІБ: ");
+    scanf(" %[^\n]", newClient.fullName);
+    
+    printf("Телефон: ");
+    scanf(" %[^\n]", newClient.phone);
+    
+    printf("Email: ");
+    scanf(" %[^\n]", newClient.email);
+    
+    printf("Вік: ");
+    while(scanf("%d", &newClient.age) != 1 || newClient.age < 0 || newClient.age > 120) {
+        printf("Помилка! Введіть коректний вік: ");
+        while(getchar() != '\n');
+    }
+    
+    clients[clientCount++] = newClient;
+    printf("Клієнта успішно додано! ID: %d\n", newClient.id);
+}
+
+void displayClients() {
+    if (clientCount == 0) {
+        printf("Немає зареєстрованих клієнтів.\n");
+        return;
+    }
+    
+    printf("\n=== Список клієнтів ===\n");
+    for(int i = 0; i < clientCount; i++) {
+        printf("ID: %d | ПІБ: %s | Телефон: %s | Email: %s | Вік: %d\n", 
+               clients[i].id, clients[i].fullName, clients[i].phone, 
+               clients[i].email, clients[i].age);
+    }
+}
+
+// Функції для роботи з бронюваннями
+void addBooking() {
+    if (bookingCount >= MAX_BOOKINGS) {
+        printf("Досягнуто максимальну кількість бронювань!\n");
+        return;
+    }
+    
+    if (clientCount == 0 || tourCount == 0) {
+        printf("Помилка! Спочатку додайте клієнтів та тури.\n");
+        return;
+    }
+    
+    Booking newBooking;
+    newBooking.id = bookingCount + 1;
+    
+    printf("\n=== Створення бронювання ===\n");
+    
+    printf("ID клієнта: ");
+    int clientId;
+    while(scanf("%d", &clientId) != 1 || clientId < 1 || clientId > clientCount) {
+        printf("Помилка! Введіть коректний ID клієнта: ");
+        while(getchar() != '\n');
+    }
+    newBooking.clientId = clientId;
+    
+    printf("ID туру: ");
+    int tourId;
+    while(scanf("%d", &tourId) != 1 || tourId < 1 || tourId > tourCount) {
+        printf("Помилка! Введіть коректний ID туру: ");
+        while(getchar() != '\n');
+    }
+    newBooking.tourId = tourId;
+    
+    printf("Дата (РРРР-ММ-ДД): ");
+    scanf(" %[^\n]", newBooking.date);
+    
+    printf("Статус: ");
+    scanf(" %[^\n]", newBooking.status);
+    
+    bookings[bookingCount++] = newBooking;
+    printf("Бронювання успішно створено! ID: %d\n", newBooking.id);
+}
+
+void displayBookings() {
+    if (bookingCount == 0) {
+        printf("Немає активних бронювань.\n");
+        return;
+    }
+    
+    printf("\n=== Список бронювань ===\n");
+    for(int i = 0; i < bookingCount; i++) {
+        printf("ID: %d | Клієнт ID: %d | Тур ID: %d | Дата: %s | Статус: %s\n", 
+               bookings[i].id, bookings[i].clientId, bookings[i].tourId, 
+               bookings[i].date, bookings[i].status);
+    }
+}
+
+// Статистичні функції
+void calculateTourStatistics() {
+    if (tourCount == 0) {
+        printf("Немає даних для статистики.\n");
+        return;
+    }
+    
+    float totalPrice = 0;
+    float minPrice = tours[0].price;
+    float maxPrice = tours[0].price;
+    int expensiveTours = 0;
+    int longTours = 0;
+    
+    for(int i = 0; i < tourCount; i++) {
+        totalPrice += tours[i].price;
+        
+        if(tours[i].price < minPrice) minPrice = tours[i].price;
+        if(tours[i].price > maxPrice) maxPrice = tours[i].price;
+        
+        // Використання continue для пропуску коротких турів
+        if(tours[i].duration < 7) continue;
+        longTours++;
+        
+        // Використання break при знаходженні дуже дорогого туру
+        if(tours[i].price > 50000) {
+            printf("Знайдено дуже дорогий тур: %s (%.2f грн)\n", tours[i].name, tours[i].price);
+            break;
+        }
+        
+        if(tours[i].price > 10000) expensiveTours++;
+    }
+    
+    float averagePrice = totalPrice / tourCount;
+    
+    printf("\n=== Статистика турів ===\n");
+    printf("Загальна кількість турів: %d\n", tourCount);
+    printf("Загальна вартість всіх турів: %.2f грн\n", totalPrice);
+    printf("Середня ціна туру: %.2f грн\n", averagePrice);
+    printf("Мінімальна ціна: %.2f грн\n", minPrice);
+    printf("Максимальна ціна: %.2f грн\n", maxPrice);
+    printf("Турів дорожче 10000 грн: %d\n", expensiveTours);
+    printf("Турів тривалістю 7+ днів: %d\n", longTours);
+}
+
+void calculateClientStatistics() {
+    if (clientCount == 0) {
+        printf("Немає даних для статистики.\n");
+        return;
+    }
+    
+    int totalAge = 0;
+    int minAge = clients[0].age;
+    int maxAge = clients[0].age;
+    int adultClients = 0;
+    int seniorClients = 0;
+    
+    for(int i = 0; i < clientCount; i++) {
+        totalAge += clients[i].age;
+        
+        if(clients[i].age < minAge) minAge = clients[i].age;
+        if(clients[i].age > maxAge) maxAge = clients[i].age;
+        
+        if(clients[i].age >= 18) adultClients++;
+        if(clients[i].age >= 60) seniorClients++;
+    }
+    
+    float averageAge = (float)totalAge / clientCount;
+    
+    printf("\n=== Статистика клієнтів ===\n");
+    printf("Загальна кількість клієнтів: %d\n", clientCount);
+    printf("Середній вік клієнтів: %.1f років\n", averageAge);
+    printf("Мінімальний вік: %d років\n", minAge);
+    printf("Максимальний вік: %d років\n", maxAge);
+    printf("Повнолітніх клієнтів: %d\n", adultClients);
+    printf("Клієнтів старше 60 років: %d\n", seniorClients);
+}
+
+// Функція для генерації звіту
+void generateReport() {
+    printf("\n=== ЗВІТ ТУРИСТИЧНОГО АГЕНТСТВА ===\n");
+    printf("=====================================\n");
+    
+    printf("\n--- ТУРИ ---\n");
+    displayTours();
+    calculateTourStatistics();
+    
+    printf("\n--- КЛІЄНТИ ---\n");
+    displayClients();
+    calculateClientStatistics();
+    
+    printf("\n--- БРОНЮВАННЯ ---\n");
+    displayBookings();
+    
+    printf("\n--- ПІДСУМКИ ---\n");
+    printf("Всього турів: %d\n", tourCount);
+    printf("Всього клієнтів: %d\n", clientCount);
+    printf("Всього бронювань: %d\n", bookingCount);
+    
+    if(bookingCount > 0) {
+        float totalRevenue = 0;
+        for(int i = 0; i < bookingCount; i++) {
+            if(strcmp(bookings[i].status, "Підтверджено") == 0) {
+                totalRevenue += tours[bookings[i].tourId - 1].price;
+            }
+        }
+        printf("Загальний дохід: %.2f грн\n", totalRevenue);
+    }
+}
+
+// Система входу
+int loginSystem() {
+    char correctUsername[] = "admin";
+    char correctPassword[] = "password123";
+    char username[20], password[20];
+    int attempts = 0;
+    
+    printf("=== СИСТЕМА ВХОДУ ===\n");
+    
+    do {
+        printf("Логін: ");
+        scanf(" %[^\n]", username);
+        printf("Пароль: ");
+        scanf(" %[^\n]", password);
+        
+        if(strcmp(username, correctUsername) == 0 && strcmp(password, correctPassword) == 0) {
+            printf("Вхід успішний! Ласкаво просимо до системи.\n");
+            return 1;
+        } else {
+            attempts++;
+            printf("Невірний логін або пароль. Залишилось спроб: %d\n", MAX_LOGIN_ATTEMPTS - attempts);
+        }
+    } while(attempts < MAX_LOGIN_ATTEMPTS);
+    
+    printf("Доступ заблоковано! Занадто багато невдалих спроб.\n");
+    return 0;
+}
+
+// Головне меню
+void mainMenu() {
+    int choice;
+    
+    do {
+        printf("\n=== ГОЛОВНЕ МЕНЮ ТУРАГЕНТСТВА ===\n");
+        printf("1. Додати тур\n");
+        printf("2. Додати клієнта\n");
+        printf("3. Створити бронювання\n");
+        printf("4. Переглянути тури\n");
+        printf("5. Переглянути клієнтів\n");
+        printf("6. Переглянути бронювання\n");
+        printf("7. Статистика турів\n");
+        printf("8. Статистика клієнтів\n");
+        printf("9. Згенерувати звіт\n");
+        printf("0. Вихід\n");
+        printf("Виберіть опцію: ");
+        
+        while(scanf("%d", &choice) != 1) {
+            printf("Помилка! Введіть коректне число: ");
+            while(getchar() != '\n');
+        }
+        
+        switch(choice) {
+            case 1:
+                addTour();
+                break;
+            case 2:
+                addClient();
+                break;
+            case 3:
+                addBooking();
+                break;
+            case 4:
+                displayTours();
+                break;
+            case 5:
+                displayClients();
+                break;
+            case 6:
+                displayBookings();
+                break;
+            case 7:
+                calculateTourStatistics();
+                break;
+            case 8:
+                calculateClientStatistics();
+                break;
+            case 9:
+                generateReport();
+                break;
+            case 0:
+                printf("Дякуємо за використання системи!\n");
+                break;
+            default:
+                printf("Невірний вибір! Спробуйте ще раз.\n");
+        }
+    } while(choice != 0);
+}
+
+// Функція для ініціалізації тестових даних
+void initializeSampleData() {
+    // Додаємо тестові тури
+    Tour sampleTours[] = {
+        {1, "Відпочинок в Єгипті", "Єгипет", 10, 25000.0},
+        {2, "Екскурсія по Італії", "Італія", 7, 18000.0},
+        {3, "Гірськолижний курорт", "Австрія", 14, 35000.0},
+        {4, "Пляжний відпочинок", "Туреччина", 8, 15000.0},
+        {5, "Екзотична Азія", "Таїланд", 12, 42000.0}
+    };
+    
+    // Додаємо тестових клієнтів
+    Client sampleClients[] = {
+        {1, "Іваненко Петро Сидорович", "+380501234567", "ivanenko@email.com", 35},
+        {2, "Петренко Марія Іванівна", "+380671234568", "petrenko@email.com", 28},
+        {3, "Сидоренко Олександр Петрович", "+380631234569", "sydorenko@email.com", 42},
+        {4, "Коваленко Анна Михайлівна", "+380931234570", "kovalenko@email.com", 65},
+        {5, "Бондаренко Сергій Олегович", "+380661234571", "bondarenko@email.com", 19}
+    };
+    
+    // Копіюємо дані в масиви
+    for(int i = 0; i < 5; i++) {
+        tours[tourCount++] = sampleTours[i];
+        clients[clientCount++] = sampleClients[i];
+    }
+    
+    printf("Тестові дані успішно завантажено!\n");
+}
+
+int main() {
+    printf("Лабораторна робота: Система туристичного агентства\n");
+    
+    // Ініціалізація тестових даних
+    initializeSampleData();
+    
+    // Система входу
+    if(!loginSystem()) {
+        return 0;
+    }
+    
+    // Головне меню
+    mainMenu();
+    
+    return 0;
+}
